@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ekraz Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#020617;
+  color:white;
+  text-align:center;
+}
+button{
+  padding:12px 20px;
+  margin:10px;
+  font-size:16px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(90deg,#7c3aed,#06b6d4);
+  color:white;
+}
+#splash{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:#020617;
+}
+#home,#tic,#sling{display:none;}
+.board{
+  display:grid;
+  grid-template-columns:repeat(3,80px);
+  gap:10px;
+  justify-content:center;
+}
+.cell{
+  width:80px;height:80px;
+  background:#111827;
+  font-size:36px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:10px;
+}
+canvas{
+  background:#020617;
+  border-radius:16px;
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <h1>🎮 Ekraz Games</h1>
+  <p>Offline Mini Games</p>
+</div>
+
+<!-- HOME -->
+<div id="home">
+  <h2>Select Game</h2>
+  <button onclick="openGame('tic')">❌ Tic Tac Toe</button><br>
+  <button onclick="openGame('sling')">🏒 Sling Puck</button>
+</div>
+
+<!-- TIC TAC TOE -->
+<div id="tic">
+  <h2>Tic Tac Toe</h2>
+  <div class="board" id="board"></div>
+  <button onclick="resetTic()">Reset</button>
+  <button onclick="goHome()">Home</button>
+</div>
+
+<!-- SLING PUCK -->
+<div id="sling">
+  <h2>Sling Puck</h2>
+  <canvas id="game" width="300" height="400"></canvas><br>
+  <button onclick="goHome()">Home</button>
+</div>
+
+<script>
+/* SPLASH */
+setTimeout(()=>{
+  splash.style.display="none";
+  home.style.display="block";
+},2000);
+
+/* HOME NAV */
+function openGame(g){
+  home.style.display="none";
+  if(g==="tic") tic.style.display="block";
+  else sling.style.display="block";
+}
+function goHome(){
+  tic.style.display="none";
+  sling.style.display="none";
+  home.style.display="block";
+}
+
+/* TIC TAC TOE */
+const boardDiv=document.getElementById("board");
+let cells=Array(9).fill("");
+let turn="X";
+function drawBoard(){
+  boardDiv.innerHTML="";
+  cells.forEach((v,i)=>{
+    let d=document.createElement("div");
+    d.className="cell";
+    d.innerText=v;
+    d.onclick=()=>{
+      if(!cells[i]){
+        cells[i]=turn;
+        turn=turn==="X"?"O":"X";
+        drawBoard();
+      }
+    }
+    boardDiv.appendChild(d);
+  });
+}
+function resetTic(){
+  cells=Array(9).fill("");
+  turn="X";
+  drawBoard();
+}
+drawBoard();
+
+/* SLING PUCK */
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+let puck={x:150,y:300,vx:0,vy:0,r:12};
+c.addEventListener("touchend",()=>{
+  puck.vx=(150-puck.x)/5;
+  puck.vy=(300-puck.y)/5;
+});
+function loop(){
+  ctx.clearRect(0,0,300,400);
+  puck.x+=puck.vx;
+  puck.y+=puck.vy;
+  puck.vx*=0.98;
+  puck.vy*=0.98;
+  if(puck.y<10||puck.y>390){puck.x=150;puck.y=300;}
+  ctx.fillStyle="#06b6d4";
+  ctx.beginPath();
+  ctx.arc(puck.x,puck.y,puck.r,0,Math.PI*2);
+  ctx.fill();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+
+</body>
+</html>
